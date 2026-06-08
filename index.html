@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#6C63FF">
+    <title>CharismaKit</title>
+    <link rel="manifest" href="#" id="manifest-link">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --accent: #6C63FF;
+            --accent2: #FF6584;
+            --bg: #0f0f1a;
+            --bg2: #1a1a2e;
+            --bg3: #16213e;
+            --card: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text: #f0f0f0;
+            --text2: #a0a0b0;
+            --glass: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+            --nav-h: 72px;
+            --safe-b: env(safe-area-inset-bottom, 0px);
+        }
+
+        [data-theme="light"] {
+            --bg: #f0f2ff;
+            --bg2: #e8eaf6;
+            --bg3: #e0e4f7;
+            --card: rgba(255, 255, 255, 0.7);
+            --card-border: rgba(108, 99, 255, 0.15);
+            --text: #1a1a2e;
+            --text2: #5a5a7a;
+            --glass: rgba(255, 255, 255, 0.6);
+            --shadow: 0 8px 32px rgba(108, 99, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background .3s, color .3s;
+        }
+
+        /* ─── ANIMATED BG ─── */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+
+        .bg-orb:nth-child(1) {
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-orb:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            background: var(--accent2);
+            bottom: -80px;
+            right: -80px;
+            animation-delay: -3s;
+        }
+
+        .bg-orb:nth-child(3) {
+            width: 200px;
+            height: 200px;
+            background: #43e97b;
+            top: 40%;
+            left: 60%;
+            animation-delay: -5s;
+        }
+
+        @keyframes orbFloat {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -20px) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-20px, 30px) scale(0.9);
+            }
+        }
+
+        /* ─── LOADING ─── */
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: opacity .6s, visibility .6s;
+        }
+
+        #loading.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logoPulse 2s ease-in-out infinite;
+            box-shadow: 0 0 40px rgba(108, 99, 255, 0.5);
+        }
+
+        .loading-logo svg {
+            width: 44px;
+            height: 44px;
+            fill: white;
+        }
+
+        .loading-name {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-bar {
+            width: 160px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 2px;
+            animation: loadFill 1.8s ease forwards;
+        }
+
+        @keyframes loadFill {
+            from {
+                width: 0
+            }
+
+            to {
+                width: 100%
+            }
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 40px rgba(108, 99, 255, 0.5);
+            }
+
+            50% {
+                transform: scale(1.08);
+                box-shadow: 0 0 60px rgba(108, 99, 255, 0.8);
+            }
+        }
+
+        /* ─── APP SHELL ─── */
+        #app {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            padding-bottom: calc(var(--nav-h) + var(--safe-b));
+            overflow-y: auto;
+            overflow-x: hidden;
+            opacity: 0;
+            transform: translateY(20px) scale(0.97);
+            transition: opacity .35s cubic-bezier(.4, 0, .2, 1), transform .35s cubic-bezier(.4, 0, .2, 1);
+            pointer-events: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .page-inner {
+            padding: 16px 16px 8px;
+        }
+
+        /* ─── HEADER ─── */
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 52px 20px 16px;
+            background: linear-gradient(to bottom, var(--bg) 70%, transparent);
+        }
+
+        .page-header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: var(--text2);
+            margin-top: 2px;
+        }
+
+        /* ─── CARDS ─── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+            transition: transform .2s, box-shadow .2s, opacity .2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent);
+            pointer-events: none;
+        }
+
+        .card:active {
+            transform: scale(0.97);
+        }
+
+        .card.pinned {
+            border-color: var(--accent);
+            border-left: 3px solid var(--accent);
+        }
+
+        .card.priority-high::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            background: #ff4444;
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        .card.priority-medium::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            background: #ffaa00;
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        .card.priority-low::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            background: #44cc77;
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+
+        .card-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+
+        .card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-meta {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 3px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .2s, color .2s, transform .15s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.88);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text);
+        }
+
+        .icon-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+        }
+
+        .icon-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .badge-high {
+            background: rgba(255, 68, 68, .15);
+            color: #ff4444;
+        }
+
+        .badge-medium {
+            background: rgba(255, 170, 0, .15);
+            color: #ffaa00;
+        }
+
+        .badge-low {
+            background: rgba(68, 204, 119, .15);
+            color: #44cc77;
+        }
+
+        .badge-pinned {
+            background: rgba(108, 99, 255, .2);
+            color: var(--accent);
+        }
+
+        /* ─── SECTION TABS ─── */
+        .section-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .section-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .stab {
+            flex-shrink: 0;
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text2);
+            transition: all .2s;
+        }
+
+        .stab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, .4);
+        }
+
+        /* ─── EMPTY STATE ─── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text2);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            opacity: .3;
+            margin-bottom: 12px;
+            fill: var(--text2);
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        /* ─── FAB ─── */
+        .fab {
+            position: fixed;
+            bottom: calc(var(--nav-h) + var(--safe-b) + 20px);
+            right: 20px;
+            z-index: 50;
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(108, 99, 255, .5);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .fab:active {
+            transform: scale(0.92);
+        }
+
+        .fab svg {
+            width: 26px;
+            height: 26px;
+            fill: white;
+        }
+
+        /* ─── BOTTOM NAV ─── */
+        #bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: calc(var(--nav-h) + var(--safe-b));
+            padding-bottom: var(--safe-b);
+            background: var(--bg2);
+            border-top: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px 4px;
+            cursor: pointer;
+            position: relative;
+            transition: color .2s;
+            border: none;
+            background: none;
+            color: var(--text2);
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .nav-item span {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-item.active svg {
+            transform: scale(1.2);
+        }
+
+        .nav-item .nav-dot {
+            position: absolute;
+            top: 6px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity .2s;
+        }
+
+        .nav-item.active .nav-dot {
+            opacity: 1;
+        }
+
+        /* ─── MODAL ─── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, .6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s, visibility .3s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--bg2);
+            border-radius: 24px 24px 0 0;
+            padding: 20px 20px calc(20px + var(--safe-b));
+            transform: translateY(100%);
+            transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+            border-top: 1px solid var(--card-border);
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-handle {
+            width: 36px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, .2);
+            margin: 0 auto 20px;
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        /* ─── FORM ─── */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: var(--glass);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            -webkit-appearance: none;
+            -webkit-appearance: none;
+            appearance: none;
+
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+        }
+
+        .form-textarea {
+            resize: none;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .form-select option {
+            background: var(--bg2);
+            color: var(--text);
+        }
+
+        /* ─── PRIORITY SELECTOR ─── */
+        .priority-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .priority-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--glass);
+            color: var(--text2);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            text-align: center;
+        }
+
+        .priority-btn.sel-high {
+            background: rgba(255, 68, 68, .15);
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .priority-btn.sel-medium {
+            background: rgba(255, 170, 0, .15);
+            border-color: #ffaa00;
+            color: #ffaa00;
+        }
+
+        .priority-btn.sel-low {
+            background: rgba(68, 204, 119, .15);
+            border-color: #44cc77;
+            color: #44cc77;
+        }
+
+        /* ─── BUTTONS ─── */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, .4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-danger {
+            background: rgba(255, 68, 68, .15);
+            color: #ff4444;
+            border: 1px solid rgba(255, 68, 68, .3);
+            margin-top: 8px;
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text2);
+            border: 1px solid var(--card-border);
+            margin-top: 8px;
+        }
+
+        /* ─── STATUS ACTIONS ─── */
+        .status-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 9px;
+            border-radius: 10px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .status-btn.done {
+            background: rgba(68, 204, 119, .15);
+            color: #44cc77;
+            border: 1px solid rgba(68, 204, 119, .3);
+        }
+
+        .status-btn.failed {
+            background: rgba(255, 68, 68, .15);
+            color: #ff4444;
+            border: 1px solid rgba(255, 68, 68, .3);
+        }
+
+        .status-btn.progress {
+            background: rgba(255, 170, 0, .15);
+            color: #ffaa00;
+            border: 1px solid rgba(255, 170, 0, .3);
+        }
+
+        /* ─── SETTINGS ─── */
+        .settings-section {
+            margin-bottom: 24px;
+        }
+
+        .settings-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+
+        .settings-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .settings-row:last-child {
+            border-bottom: none;
+        }
+
+        .settings-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .settings-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+
+        .settings-row-info {
+            flex: 1;
+        }
+
+        .settings-row-info strong {
+            display: block;
+            font-size: 14px;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .settings-row-info span {
+            font-size: 12px;
+            color: var(--text2);
+        }
+
+        /* ─── TOGGLE ─── */
+        .toggle {
+            width: 48px;
+            height: 26px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, .1);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: background .3s;
+            flex-shrink: 0;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            transition: transform .3s, box-shadow .3s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+        }
+
+        .toggle.on {
+            background: var(--accent);
+        }
+
+        .toggle.on::after {
+            transform: translateX(22px);
+        }
+
+        /* ─── COLOR SWATCHES ─── */
+        .color-swatches {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform .2s, border-color .2s;
+        }
+
+        .swatch:active {
+            transform: scale(0.9);
+        }
+
+        .swatch.active {
+            border-color: white;
+            transform: scale(1.15);
+        }
+
+        /* ─── ABOUT ─── */
+        .about-hero {
+            text-align: center;
+            padding: 32px 20px 24px;
+        }
+
+        .about-logo {
+            width: 88px;
+            height: 88px;
+            border-radius: 24px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 40px rgba(108, 99, 255, .4);
+        }
+
+        .about-logo svg {
+            width: 48px;
+            height: 48px;
+            fill: white;
+        }
+
+        .about-hero h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .about-hero p {
+            font-size: 13px;
+            color: var(--text2);
+            margin-top: 4px;
+        }
+
+        .about-version {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(108, 99, 255, .15);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .about-stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px 16px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .stat-card .stat-num {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-card .stat-label {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 4px;
+        }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, .1);
+            border-radius: 2px;
+        }
+
+        /* ─── DESCRIPTION EXPAND ─── */
+        .card-desc {
+            font-size: 13px;
+            color: var(--text2);
+            margin-top: 10px;
+            line-height: 1.6;
+            display: none;
+            padding-top: 10px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .card-desc.show {
+            display: block;
+            animation: fadeSlideIn .2s ease;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── MISC ─── */
+        .divider {
+            height: 1px;
+            background: var(--card-border);
+            margin: 8px 0;
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .chip {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .08);
+            color: var(--text2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- BG -->
+    <div class="bg-canvas">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loading">
+        <div class="loading-logo">
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
+            </svg>
+        </div>
+        <div class="loading-name">CharismaKit</div>
+        <div class="loading-bar">
+            <div class="loading-bar-fill"></div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+
+        <!-- ── HOME PAGE ── -->
+        <div class="page active" id="page-home">
+            <div class="page-header">
+                <h1>My Notes</h1>
+                <p id="home-subtitle">Loading...</p>
+            </div>
+            <div class="section-tabs">
+                <button class="stab active" onclick="filterNotes('active')">Active</button>
+                <button class="stab" onclick="filterNotes('done')">Done</button>
+                <button class="stab" onclick="filterNotes('failed')">Failed</button>
+            </div>
+            <div class="page-inner">
+                <div id="notes-list"></div>
+            </div>
+        </div>
+
+        <!-- ── ADD PAGE ── -->
+        <div class="page" id="page-add">
+            <div class="page-header">
+                <h1>New Note</h1>
+                <p>Capture your thoughts</p>
+            </div>
+            <div class="page-inner">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input class="form-input" id="add-title" placeholder="Note title..." maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-textarea" id="add-desc" placeholder="Write details..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <div class="priority-group">
+                        <button class="priority-btn sel-high" onclick="selectPriority('high',this)">High</button>
+                        <button class="priority-btn" onclick="selectPriority('medium',this)">Medium</button>
+                        <button class="priority-btn" onclick="selectPriority('low',this)">Low</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+            </div>
+        </div>
+
+        <!-- ── SETTINGS PAGE ── -->
+        <div class="page" id="page-settings">
+            <div class="page-header">
+                <h1>Settings</h1>
+                <p>Customize your experience</p>
+            </div>
+            <div class="page-inner">
+                <div class="settings-section">
+                    <div class="settings-section-title">Appearance</div>
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#f7971e,#ffd200)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Dark Mode</strong><span>Toggle light/dark
+                                    theme</span></div>
+                            <button class="toggle on" id="theme-toggle" onclick="toggleTheme(this)"></button>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Accent Color</strong><span>Pick your color</span>
+                            </div>
+                        </div>
+                        <div style="padding:4px 16px 14px;">
+                            <div class="color-swatches" id="color-swatches"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-section-title">Language</div>
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#11998e,#38ef7d)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Language</strong><span id="lang-label">English</span>
+                            </div>
+                            <select class="form-select" style="width:100px" onchange="changeLang(this.value)"
+                                id="lang-select">
+                                <option value="en">English</option>
+                                <option value="fa">فارسی</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-section-title">Data</div>
+                    <div class="settings-card">
+                        <div class="settings-row" onclick="resetData()" style="cursor:pointer">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#ff416c,#ff4b2b)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Reset All Data</strong><span>Delete all notes</span>
+                            </div>
+                            <svg width="16" height="16" fill="var(--text2)" viewBox="0 0 24 24">
+                                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" /></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── ABOUT PAGE ── -->
+        <div class="page" id="page-about">
+            <div class="about-hero">
+                <div class="about-logo">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
+                    </svg>
+                </div>
+                <h2>CharismaKit</h2>
+                <p>Personal Charisma Notebook</p>
+                <span class="about-version">Version 1.0</span>
+            </div>
+            <div class="about-stat-row" id="about-stats"></div>
+            <div class="page-inner">
+                <div class="settings-section">
+                    <div class="settings-section-title">About</div>
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#6C63FF,#FF6584)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>App Name</strong><span>CharismaKit</span></div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Version</strong><span>1.0.0 Stable</span></div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Developer</strong><span>Da1u03h</span></div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M20 6h-2.18c.07-.44.18-.86.18-1 0-2.21-1.79-4-4-4s-4 1.79-4 4c0 .14.11.56.18 1H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-3c1.1 0 2 .9 2 2 0 .14-.11.56-.18 1h-3.64c-.07-.44-.18-.86-.18-1 0-1.1.9-2 2-2zm6 17H8V8h12v12z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Description</strong><span>Personal charisma notebook
+                                    for protocols &amp; notes</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-section-title">Technology</div>
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Stack</strong><span>HTML · CSS · Vanilla JS ·
+                                    PWA</span></div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
+                                </svg>
+                            </div>
+                            <div class="settings-row-info"><strong>Storage</strong><span>LocalStorage · Service
+                                    Worker</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav id="bottom-nav">
+        <button class="nav-item active" onclick="navigate('home',this)">
+            <div class="nav-dot"></div>
+            <svg viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" onclick="navigate('add',this)">
+            <div class="nav-dot"></div>
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+            </svg>
+            <span>Add</span>
+        </button>
+        <button class="nav-item" onclick="navigate('settings',this)">
+            <div class="nav-dot"></div>
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+            </svg>
+            <span>Settings</span>
+        </button>
+        <button class="nav-item" onclick="navigate('about',this)">
+            <div class="nav-dot"></div>
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+            </svg>
+            <span>About</span>
+        </button>
+    </nav>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="edit-modal" onclick="closeModalOutside(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <h2>Edit Note</h2>
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label>Title</label>
+                <input class="form-input" id="edit-title" maxlength="80">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea class="form-textarea" id="edit-desc"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <div class="priority-group" id="edit-priority-group">
+                    <button class="priority-btn" onclick="selectEditPriority('high',this)">High</button>
+                    <button class="priority-btn" onclick="selectEditPriority('medium',this)">Medium</button>
+                    <button class="priority-btn" onclick="selectEditPriority('low',this)">Low</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <div class="status-actions">
+                    <button class="status-btn progress" onclick="setStatus('progress')">In Progress</button>
+                    <button class="status-btn done" onclick="setStatus('done')">Done</button>
+                    <button class="status-btn failed" onclick="setStatus('failed')">Failed</button>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button><button class="btn btn-danger"
+                onclick="deleteFromModal()">Delete Note</button>
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // ── STATE ──
+        let notes = [];
+        let settings = {
+            theme: 'dark',
+            accent: '#6C63FF',
+            lang: 'en'
+        };
+        let currentFilter = 'active';
+        let editPriority = 'medium';
+        let addPriority = 'high';
+
+        const ACCENTS = [{
+                c: '#6C63FF',
+                n: 'Purple'
+            }, {
+                c: '#FF6584',
+                n: 'Pink'
+            }, {
+                c: '#43e97b',
+                n: 'Green'
+            },
+            {
+                c: '#f7971e',
+                n: 'Orange'
+            }, {
+                c: '#4facfe',
+                n: 'Blue'
+            }, {
+                c: '#f093fb',
+                n: 'Fuchsia'
+            },
+            {
+                c: '#fa709a',
+                n: 'Rose'
+            }, {
+                c: '#a18cd1',
+                n: 'Lavender'
+            }
+        ];
+
+        const STRINGS = {
+            en: {
+                pinned: 'Pinned',
+                high: 'High',
+                medium: 'Medium',
+                low: 'Low',
+                done: 'Done',
+                failed: 'Failed',
+                progress: 'In Progress',
+                noNotes: 'No notes here yet',
+                today: 'Today',
+                yesterday: 'Yesterday'
+            },
+            fa: {
+                pinned: 'پین شده',
+                high: 'بالا',
+                medium: 'متوسط',
+                low: 'پایین',
+                done: 'انجام شد',
+                failed: 'ناموفق',
+                progress: 'در حال انجام',
+                noNotes: 'هیچ یادداشتی وجود ندارد',
+                today: 'امروز',
+                yesterday: 'دیروز'
+            }
+        };
+
+        function t(k) {
+            return (STRINGS[settings.lang] || STRINGS.en)[k] || k;
+        }
+
+        // ── STORAGE ──
+        function save() {
+            localStorage.setItem('ck_notes', JSON.stringify(notes));
+        }
+
+        function saveSettings() {
+            localStorage.setItem('ck_settings', JSON.stringify(settings));
+        }
+
+        function load() {
+            try {
+                notes = JSON.parse(localStorage.getItem('ck_notes')) || [];
+            } catch (e) {
+                notes = [];
+            }
+            try {
+                const s = JSON.parse(localStorage.getItem('ck_settings'));
+                if (s) settings = s;
+            } catch (e) {}
+        }
+
+        // ── INIT ──
+        load();
+        applySettings();
+        buildColorSwatches();
+
+        setTimeout(() => {
+            document.getElementById('loading').classList.add('hide');
+            renderNotes();
+            updateSubtitle();
+            updateAboutStats();
+        }, 2000);
+
+        // ── SETTINGS APPLY ──
+        function applySettings() {
+            document.documentElement.setAttribute('data-theme', settings.theme === 'light' ? 'light' : 'dark');
+            document.documentElement.style.setProperty('--accent', settings.accent);
+            // accent2 derived
+            const a2 = settings.accent === '#6C63FF' ? '#FF6584' : settings.accent === '#FF6584' ? '#6C63FF' :
+                '#f093fb';
+            document.documentElement.style.setProperty('--accent2', a2);
+            const tog = document.getElementById('theme-toggle');
+            if (tog) {
+                tog.className = 'toggle' + (settings.theme === 'dark' ? ' on' : '');
+            }
+            const ls = document.getElementById('lang-select');
+            if (ls) ls.value = settings.lang;
+            const ll = document.getElementById('lang-label');
+            if (ll) ll.textContent = settings.lang === 'fa' ? 'فارسی' : 'English';
+            document.documentElement.style.direction = settings.lang === 'fa' ? 'rtl' : 'ltr';
+        }
+
+        // ── COLOR SWATCHES ──
+        function buildColorSwatches() {
+            const el = document.getElementById('color-swatches');
+            if (!el) return;
+            el.innerHTML = ACCENTS.map(a => `
+    <div class="swatch${a.c===settings.accent?' active':''}"style="background:${a.c}" onclick="setAccent('${a.c}',this)" title="${a.n}"></div>
+  `).join('');
+        }
+
+        function setAccent(c, el) {
+            settings.accent = c;
+            saveSettings();
+            applySettings();
+            buildColorSwatches();
+        }
+
+        function toggleTheme(btn) {
+            settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+            saveSettings();
+            applySettings();
+        }
+
+        function changeLang(v) {
+            settings.lang = v;
+            saveSettings();
+            applySettings();
+            renderNotes();
+            updateSubtitle();
+            updateAboutStats();
+        }
+
+        function resetData() {
+            if (confirm('Delete all notes? This cannot be undone.')) {
+                notes = [];
+                save();
+                renderNotes();
+                updateSubtitle();
+                updateAboutStats();
+            }
+        }
+
+        // ── NAVIGATION ──
+        function navigate(page, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (page === 'home') {
+                renderNotes();
+                updateSubtitle();
+            }
+            if (page === 'about') {
+                updateAboutStats();
+            }
+        }
+
+        // ── FILTER ──
+        function filterNotes(f) {
+            currentFilter = f;
+            document.querySelectorAll('.stab').forEach((b, i) => {
+                b.classList.toggle('active', ['active', 'done', 'failed'][i] === f);
+            });
+            renderNotes();
+        }
+
+        // ── FORMAT DATE ──
+        function fmtDate(ts) {
+            const d = new Date(ts),
+                now = new Date();
+            const diffDays = Math.floor((now - d) / 86400000);
+            if (diffDays === 0) return t('today') + ' ' + d.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            if (diffDays === 1) return t('yesterday');
+            return d.toLocaleDateString([], {
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // ── RENDER ──
+        function renderNotes() {
+            const list = document.getElementById('notes-list');
+            if (!list) return;
+            let filtered = notes.filter(n => {
+                if (currentFilter === 'active') return n.status === 'progress' || !n.status;
+                return n.status === currentFilter;
+            });
+            // Sort: pinned first, then by date
+            filtered.sort((a, b) => {
+                if (a.pinned && !b.pinned) return -1;
+                if (!a.pinned && b.pinned) return 1;
+                return b.ts - a.ts;
+            });
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+      <p>${t('noNotes')}</p>
+    </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(n => `
+    <div class="card${n.pinned?' pinned':''} priority-${n.priority||'medium'}" id="card-${n.id}" onclick="toggleCard('${n.id}')">
+      <div class="card-header">
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div>
+        <div class="card-info">
+          <div class="card-title">${escHtml(n.title)}</div>
+          <div class="card-meta">
+            <span>${fmtDate(n.ts)}</span>
+            ${n.pinned?`<span class="badge badge-pinned">${t('pinned')}</span>`:''}
+            <span class="badge badge-${n.priority||'medium'}">${t(n.priority||'medium')}</span>
+            ${n.status&&n.status!=='progress'?`<span class="badge" style="background:rgba(255,255,255,.08);color:var(--text2)">${t(n.status)}</span>`:''}
+          </div>
+        </div>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn${n.pinned?' active':''}" onclick="togglePin('${n.id}')" title="Pin">
+            <svg viewBox="0 0 24 24"><path d="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="openEdit('${n.id}')" title="Edit">
+            <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="card-desc${n.showDesc?' show':''}" id="desc-${n.id}">${escHtml(n.desc||'')}</div>
+    </div>
+  `).join('');
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function toggleCard(id) {
+            const n = notes.find(x => x.id === id);
+            if (!n) return;
+            n.showDesc = !n.showDesc;
+            const d = document.getElementById('desc-' + id);
+            if (d) d.classList.toggle('show', n.showDesc);
+        }
+
+        function togglePin(id) {
+            const n = notes.find(x => x.id === id);
+            if (!n) return;
+            n.pinned = !n.pinned;
+            save();
+            renderNotes();
+        }
+
+        // ── ADD NOTE ──
+        function selectPriority(p, btn) {
+            addPriority = p;
+            document.querySelectorAll('#page-add .priority-btn').forEach(b => {
+                b.className = 'priority-btn';
+            });
+            btn.classList.add('sel-' + p);
+        }
+
+        function saveNote() {
+            const title = document.getElementById('add-title').value.trim();
+            if (!title) {
+                alert('Please enter a title.');
+                return;
+            }
+            const note = {
+                id: Date.now().toString(),
+                title,
+                desc: document.getElementById('add-desc').value.trim(),
+                priority: addPriority,
+                status: 'progress',
+                pinned: false,
+                ts: Date.now(),
+                showDesc: false
+            };
+            notes.unshift(note);
+            save();
+            document.getElementById('add-title').value = '';
+            document.getElementById('add-desc').value = '';
+            addPriority = 'high';
+            document.querySelectorAll('#page-add .priority-btn').forEach((b, i) => {
+                b.className = 'priority-btn' + (i === 0 ? ' sel-high' : '');
+            });
+            navigate('home', document.querySelector('.nav-item'));
+            currentFilter = 'active';
+            filterNotes('active');
+            updateSubtitle();
+            updateAboutStats();
+        }
+
+        // ── EDIT MODAL ──
+        let editingId = null;
+
+        function openEdit(id) {
+            editingId = id;
+            const n = notes.find(x => x.id === id);
+            if (!n) return;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-title').value = n.title;
+            document.getElementById('edit-desc').value = n.desc || '';
+            editPriority = n.priority || 'medium';
+            document.querySelectorAll('#edit-priority-group .priority-btn').forEach(b => {
+                b.className = 'priority-btn';
+            });
+            const pb = document.querySelector(
+                `#edit-priority-group .priority-btn:nth-child(${editPriority==='high'?1:editPriority==='medium'?2:3})`
+            );
+            if (pb) pb.classList.add('sel-' + editPriority);
+            document.getElementById('edit-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('edit-modal').classList.remove('open');
+        }
+
+        function closeModalOutside(e) {
+            if (e.target === document.getElementById('edit-modal')) closeModal();
+        }
+
+        function selectEditPriority(p, btn) {
+            editPriority = p;
+            document.querySelectorAll('#edit-priority-group .priority-btn').forEach(b => b.className = 'priority-btn');
+            btn.classList.add('sel-' + p);
+        }
+
+        function setStatus(s) {
+            const n = notes.find(x => x.id === editingId);
+            if (n) {
+                n.status = s;
+                save();
+            }
+        }
+
+        function saveEdit() {
+            const n = notes.find(x => x.id === editingId);
+            if (!n) return;
+            const t2 = document.getElementById('edit-title').value.trim();
+            if (!t2) {
+                alert('Title required.');
+                return;
+            }
+            n.title = t2;
+            n.desc = document.getElementById('edit-desc').value.trim();
+            n.priority = editPriority;
+            save();
+            closeModal();
+            renderNotes();
+            updateSubtitle();
+            updateAboutStats();
+        }
+
+        function deleteFromModal() {
+            if (!confirm('Delete this note?')) return;
+            notes = notes.filter(x => x.id !== editingId);
+            save();
+            closeModal();
+            renderNotes();
+            updateSubtitle();
+            updateAboutStats();
+        }
+
+        // ── ABOUT STATS ──
+        function updateAboutStats() {
+            const el = document.getElementById('about-stats');
+            if (!el) return;
+            const total = notes.length,
+                done = notes.filter(n => n.status === 'done').length,
+                pinned = notes.filter(n => n.pinned).length,
+                active = notes.filter(n => !n.status || n.status === 'progress').length;
+            el.innerHTML = [
+                [total, 'Total'],
+                ['' + active, 'Active'],
+                ['' + done, 'Done'],
+                ['' + pinned, 'Pinned']
+            ].map(([num, lbl]) =>
+                `<div class="stat-card"><div class="stat-num">${num}</div><div class="stat-label">${lbl}</div></div>`
+            ).join('');
+        }
+
+        function updateSubtitle() {
+            const el = document.getElementById('home-subtitle');
+            if (!el) return;
+            const active = notes.filter(n => !n.status || n.status === 'progress').length;
+            el.textContent = active + ' active note' + (active !== 1 ? 's' : '');
+        }
+
+        // ── PWA MANIFEST ──
+        const manifest = {
+            name: 'CharismaKit',
+            short_name: 'CharismaKit',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#0f0f1a',
+            theme_color: '#6C63FF',
+            description: 'Personal charisma notebook',
+            icons: [{
+                src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%236C63FF"/><rect x="72" y="56" width="12" height="48" rx="6" fill="white"/><rect x="108" y="56" width="12" height="48" rx="6" fill="white"/></svg>',
+                sizes: '192x192',
+                type: 'image/svg+xml'
+            }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], {
+            type: 'application/json'
+        });
+        document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+
+        // ── SERVICE WORKER ──
+        if ('serviceWorker' in navigator) {
+            const sw = `self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>clients.claim());
+self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response('Offline'))));`;
+            const swBlob = new Blob([sw], {
+                type: 'application/javascript'
+            });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
+
+</body>
+
+</html>
